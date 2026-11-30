@@ -1,0 +1,9 @@
+- [x] Option 模式拆分讨论：已按领域概念拆出 `internal/domain/user/phone.go` 和 `internal/domain/user/status.go`（同在 `package user` 下按概念分文件，不拆包）
+- [ ] 重构 `internal/domain/user/status.go`（去掉 `StatusOption` / `With*`，改用「状态推导权限」）：
+  - 字段收口为私有：`safety Safety`、`banned bool`（避免出现“既封禁又允许发布”的矛盾状态，也省去冗余布尔列）
+  - 构造收口 + Fail Fast：
+    - `NewStatus(safety Safety) (Status, error)`：校验 `safety.Valid()`，非法直接返回 `error`，不再静默忽略
+    - `ReconstructStatus(safety Safety, banned bool) (Status, error)`：供后续 `infra` 从库里还原实体
+  - 权限改为行为方法：`CanPublish() bool`、`CanComment() bool`、`CanIM() bool`（以及后续受限原因/引导文案方法）
+  - 若未来真需要“单独关某项权限不封号”，再按需补充独立字段和语义方法（如 `DisableIM()`），不要恢复 `With*` 任意组合
+  - 同步更新 `internal/domain/user/user.go` 中 `newStatusWithOptions()` 的调用处
