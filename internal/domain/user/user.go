@@ -2,21 +2,19 @@ package user
 
 import "fmt"
 
-
 type User struct {
 	Phone    Phone
 	Username string
 	Status   Status
 }
 
-func newUser(p Phone,name string,s Status) (*User) {
-	return *User{
-		Phone: p,
+func newUser(p Phone, name string, s Status) *User {
+	return &User{
+		Phone:    p,
 		Username: name,
-		Status:s,
+		Status:   s,
 	}
 }
-
 
 // carrierResolver 解析号码归属的运营商。
 // TODO :后续由虚拟 RPC 服务提供真实实现；返回零值 Carrier("") 表示无法判断。
@@ -42,19 +40,13 @@ func (p *Phone) riskCheck(resolve carrierResolver) Safety {
 	}
 }
 
-func Register(p Phone,name string) (error){
-	if p.Carrier == Unicom{
+func Register(p Phone, name string) error {
+	if p.Carrier == Unicom {
 		return fmt.Errorf("联通不准用!!(这里只是个示例没有歧视联通的意思..)")
 	}
 
-	
 	status := newStatusWithOptions()
-	u := newUser(p,name,status)
-	
+	u := newUser(p, name, status)
+
 	return nil
-
 }
-
-
-
-func (u *User) 
