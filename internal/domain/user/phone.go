@@ -36,5 +36,17 @@ type Phone struct {
 	Carrier Carrier
 }
 
-func VaildPhone() {
+func validatePhoneNumber(number) {
+	//
+}
+
+func NewPhone(number string) (Phone, error) {
+	// 这里我们假设validatePhoneNumber调用一个RPC函数,根据号码来判断运营商,归属地等信息
+	// 并且错误类型也在user包中定义
+
+	if p, err := validatePhoneNumber(number); err != nil {
+		return nil, err
+	} else {
+		return p, nil
+	}
 }
