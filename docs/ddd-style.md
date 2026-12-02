@@ -33,19 +33,6 @@ internal/
   - `internal/domain/video/` → `package video`
   - `internal/usecase/video/`（如 `upload.go`、`publish.go`）→ `package video`
 
-### 2. 跨层同名包导入别名约定
-由于 `domain/user` 和 `usecase/user` 的包名同为 `user`，在同一文件同时引用时，使用**全小写**的包别名区分（符合 Go 社区与 linter 规范）：
-
-```go
-import (
-    userdomain "yourmod/internal/domain/user"
-    useruc     "yourmod/internal/usecase/user"
-)
-```
-
-- 在 `usecase/user` 内部引用领域层时，将领域包别名为 `userdomain`（或 `domainuser`）。
-- 在接口层（`api` / `interfaces`）引用用例层时，将用例包别名为 `useruc`（同理视频服务为 `videouc`、`videodomain`）。
-
-### 3. 跨领域编排原则
-- 当某个用例需要跨多个领域时（例如 `usecase/video` 发布视频前需要校验用户状态），直接依赖对应领域的 `domain` 包或其 Repository 接口（如 `userdomain.Repository`）。
+### 2. 跨领域编排原则
+- 当某个用例需要跨多个领域时（例如 `usecase/video` 发布视频前需要校验用户状态），直接依赖对应领域的 `domain` 包或其 Repository 接口（如 `user.Repository`）。
 - **避免 `usecase` 之间互相调用**，防止用例层出现循环依赖或耦合过重。
