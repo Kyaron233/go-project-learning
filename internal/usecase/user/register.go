@@ -5,12 +5,25 @@ import (
 )
 
 type UserUC struct {
-	// 数据库和gRPC的成员...但是我不知道啥类型我不知道咋写...我不会数据库编程......
+	// 持有抽象接口就行,具体实现交给infra
+	repo    userDM.Repo
+	checker userDM.RegInfoChecker
+}
+
+func NewUserUC(repo userDM.Repo, checker userDM.RegInfoChecker) *UserUC {
+	return &UserUC{
+		repo:    repo,
+		checker: checker,
+	}
 }
 
 // 我在这里讲讲我的构建的想法吧
 
-// 这个函数接收来自 API 层的参数（当然这个参数列表我还没填哈）。如果成功的话，就把这个用户的引用发给他，否则就报错
+// 这个函数接收来自 API 层的参数（当然这个参数列表我还没填哈）
+// 额 不应该用列表() 而是定义一个请求结构体
+// 而且不能直接从 api 层导入,不然就循环了....
+
+// TODO: 你帮我定义一下请求字段 UserRegCmd 包含手机号(string 而不是 Phone),用户名,
 func VaildateAndCreate() (*userDM.User, error) {
 }
 

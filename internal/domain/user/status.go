@@ -10,6 +10,30 @@ type Status struct {
 // StatusOption 按需覆盖 Status 的某一项。
 type StatusOption func(*Status)
 
+// DefaultNormalStatus 正常注册用户的默认状态：未封禁，发布/评论/私信全部放开。
+func DefaultNormalStatus() Status {
+	return newStatusWithOptions()
+}
+
+// DefaultRestrictStatus 受限用户的默认状态：未封禁，但限制发布、评论与私信（仅允许浏览）。
+func DefaultRestrictStatus() Status {
+	return newStatusWithOptions(
+		WithAllowPublish(false),
+		WithAllowComment(false),
+		WithAllowIM(false),
+	)
+}
+
+// DefaultBannedStatus 封禁状态：已封禁且关闭所有交互权限。
+func DefaultBannedStatus() Status {
+	return newStatusWithOptions(
+		WithBanned(true),
+		WithAllowPublish(false),
+		WithAllowComment(false),
+		WithAllowIM(false),
+	)
+}
+
 // defaultStatus 新注册用户的默认状态：等级正常、未封禁、各项权限放开。
 func defaultStatus() Status {
 	return Status{
