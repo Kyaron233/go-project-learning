@@ -1,0 +1,19 @@
+# 应用基础配置
+app:
+  name: go-tiktuk
+  port: 8000
+
+# PostgreSQL 数据库配置
+database:
+  driver: postgres
+  host: 127.0.0.1
+  port: 5432
+  user: postgres
+  password: "240700"
+  dbname: go-tiktuk
+  sslmode: disable
+  timezone: Asia/Shanghai
+  # 连接池配置
+  max_idle_conns: 10
+  max_open_conns: 100
+  conn_max_lifetime: 3600 # 秒
