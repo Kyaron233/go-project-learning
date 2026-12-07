@@ -3,6 +3,7 @@ package config
 import (
 	"errors"
 	"fmt"
+	"os"
 	"strings"
 
 	"github.com/knadh/koanf/parsers/yaml"
@@ -48,6 +49,13 @@ type DatabaseConfig struct {
 func Load(path string) (*Config, error) {
 	k := koanf.New(".")
 
+	if path == "" {
+		p, ok := os.LookupEnv("TIKTUK_CONFIG")
+		if !ok {
+			return nil, errors.New("未指定合法的配置文件!") // 这里为什么lsp报错
+		}
+		path = p
+	}
 	// 1. 加载 YAML 配置文件
 	if err := k.Load(file.Provider(path), yaml.Parser()); err != nil {
 		return nil, fmt.Errorf("load config file %q: %w", path, err)

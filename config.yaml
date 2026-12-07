@@ -9,10 +9,10 @@ database:
   host: 127.0.0.1
   port: 5432
   user: postgres
-  password: "240700"
+  password: "240700@"
   dbname: go-tiktuk
   sslmode: disable
-  timezone: Asia/Shanghai
+ #  timezone: Asia/Shanghai
   # 连接池配置
   max_idle_conns: 10
   max_open_conns: 100

@@ -38,19 +38,72 @@ type Phone struct {
 	Carrier Carrier
 }
 
-// 陷阱!我记得之前看过 Golang 的字符串好像直接调用 len 计数会有问题?还是只针对中文场景来着,先写着,一会看看吧
-func validatePhoneNumber(number) (Phone, error) {
-	if len(number) == 11 {
-		if strings.HasPrefix(number, "1") {
-			// TODO:LLM:上面还有一层,你判断一下运营商,出于简单:前缀是 139 的为移动卡,132 的为联通卡,其他为电信卡,你写一个不导出的工具函数完成一下
-			return &Phone{
-				Region:  Mainland,
-				Number:  number,
-				Carrier: c,
-			}, nil
+// 陷阱提示：Go 的 len(s) 统计的是字节数而不是字符数（遇到中文等多字节字符会不准）。
+// 这里先用 isAllDigits 校验每个字节都是 ASCII 数字 '0'..'9'，此时 len(s) 就严格等于数字位数。
+func isAllDigits(s string) bool {
+	if s == "" {
+		return false
+	}
+	for i := 0; i < len(s); i++ {
+		if s[i] < '0' || s[i] > '9' {
+			return false
 		}
 	}
-	// TODO:LLM:帮我把香港的也补充一下,香港的逻辑你自己上网搜.只需要返回大陆和香港的就行,海外的目前不需要返回.注意报错信息,这个函数上面的逻辑也是一样可能会有报错,你处理一下
+	return true
+}
+
+// detectMainlandCarrier 简化版号段识别：139 移动、132 联通、其余电信。
+func detectMainlandCarrier(number string) Carrier {
+	switch {
+	case strings.HasPrefix(number, "139"):
+		return Mobile
+	case strings.HasPrefix(number, "132"):
+		return Unicom
+	default:
+		return Telecom
+	}
+}
+
+func isHongKongMobile(local string) bool {
+	if len(local) != 8 || !isAllDigits(local) {
+		return false
+	}
+	// 根据香港通讯事务管理局(OFCA)规则，香港本地手机号为 8 位数字，首位为 4/5/6/7/8/9。
+	switch local[0] {
+	case '4', '5', '6', '7', '8', '9':
+		return true
+	default:
+		return false
+	}
+}
+
+func validatePhoneNumber(number string) (Phone, error) {
+	raw := strings.TrimSpace(number)
+
+	// 中国大陆：11 位纯数字且以 1 开头（支持带 +86 前缀）
+	mainland := strings.TrimPrefix(raw, "+86")
+	if len(mainland) == 11 && isAllDigits(mainland) && strings.HasPrefix(mainland, "1") {
+		return Phone{
+			Region:  Mainland,
+			Number:  mainland,
+			Carrier: detectMainlandCarrier(mainland),
+		}, nil
+	}
+
+	// 中国香港：8 位纯数字，首位为 4/5/6/7/8/9（支持带 +852 或 852 前缀）
+	hk := strings.TrimPrefix(raw, "+852")
+	if hk == raw {
+		hk = strings.TrimPrefix(raw, "852")
+	}
+	if isHongKongMobile(hk) {
+		return Phone{
+			Region:  HongKong,
+			Number:  hk,
+			Carrier: Other,
+		}, nil
+	}
+
+	return Phone{}, ErrInvalidPhone
 }
 
 func NewPhone(number string) (Phone, error) {
@@ -59,10 +112,9 @@ func NewPhone(number string) (Phone, error) {
 
 	// 我们不应该在构造函数里面塞 RPC! 首先这样不符合依赖倒置,其次这样太重了
 	// 注意对象构建完毕了不代表注册逻辑完成了!
-	//
-	if p, err := validatePhoneNumber(number); err != nil {
-		return nil, err
-	} else {
-		return p, nil
+	p, err := validatePhoneNumber(number)
+	if err != nil {
+		return Phone{}, err
 	}
+	return p, nil
 }

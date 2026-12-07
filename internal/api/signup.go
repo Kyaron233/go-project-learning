@@ -3,11 +3,26 @@ package api
 import (
 	"net/http"
 
+	"tiktuk/internal/usecase/user"
+
 	"github.com/gin-gonic/gin"
 )
 
+type UserHandler struct {
+	userUC *user.UserUC
+}
+
+func NewUserHandler(uc *user.UserUC) *UserHandler {
+	if uc == nil {
+		panic("NewUserHandler:uc为nil")
+	}
+	return &UserHandler{
+		userUC: uc,
+	}
+}
+
 // 运营商等信息应该由号码本身来判断,通过调用 PhoneNumber 的方法来检查
-func register(c *gin.Context) {
+func (h *UserHandler) register(c *gin.Context) {
 	var form RegisterDto
 
 	err := c.ShouldBind(&form)
@@ -17,10 +32,9 @@ func register(c *gin.Context) {
 			Msg:  "请求时发生未知错误",
 		})
 	}
-}
 
-func routing() {
-	router := gin.Default()
-
-	router.POST("/register", register)
+	c.JSON(http.StatusAccepted, Response{
+		Code: 0,
+		Msg:  "测试阶段,跑通了!",
+	})
 }

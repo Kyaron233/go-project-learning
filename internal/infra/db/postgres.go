@@ -6,6 +6,7 @@ import (
 	"net"
 	"net/url"
 	"strconv"
+	"strings"
 	"time"
 
 	"tiktuk/internal/config"
@@ -14,8 +15,7 @@ import (
 	"gorm.io/gorm"
 )
 
-// NewPostgres 初始化 Postgres 数据库连接，第二个返回值是关闭底层连接池的清理函数。
-func NewPostgres(ctx context.Context, cfg config.DatabaseConfig) (*gorm.DB, func() error, error) {
+func newPostgres(ctx context.Context, cfg config.DatabaseConfig) (*gorm.DB, func() error, error) {
 	sslmode := cfg.SSLMode
 	if sslmode == "" {
 		sslmode = "disable"
@@ -25,22 +25,21 @@ func NewPostgres(ctx context.Context, cfg config.DatabaseConfig) (*gorm.DB, func
 	if timezone == "" {
 		timezone = "Asia/Shanghai"
 	}
-	q := url.Values{}
-	q.Set("sslmode", sslmode)
-	q.Set("TimeZone", timezone)
+
+	// 手动拼接 RawQuery 并保留 TimeZone 中的 '/'，避免 url.Values.Encode()
+	// 将 "Asia/Shanghai" 编码为 "Asia%2FShanghai" 导致 Postgres 不识别。
+	tzEscaped := strings.ReplaceAll(url.QueryEscape(timezone), "%2F", "/")
+	rawQuery := fmt.Sprintf("sslmode=%s&TimeZone=%s", url.QueryEscape(sslmode), tzEscaped)
 
 	u := &url.URL{
 		Scheme:   "postgres",
 		User:     url.UserPassword(cfg.User, cfg.Password),
 		Host:     net.JoinHostPort(cfg.Host, strconv.Itoa(cfg.Port)),
 		Path:     "/" + cfg.DBName,
-		RawQuery: q.Encode(),
+		RawQuery: rawQuery,
 	}
 	dsn := u.String()
 
-	// 修改：移除手动 sql.Open("pgx", ...) 和缺少前缀的 _ "pgx/v5/stdlib" 导入，
-	// 也修正了之前 postgres.Open(postgres.New(...)) 多包一层 dialector 的问题。
-	// 直接由 gorm.Open(postgres.Open(dsn), ...) 统一管理底层 pgx 连接池，
 	// 同时开启 TranslateError 将 Postgres 唯一键冲突等错误自动翻译为 gorm.ErrDuplicatedKey。
 	gormDB, err := gorm.Open(postgres.Open(dsn), &gorm.Config{
 		TranslateError: true,
