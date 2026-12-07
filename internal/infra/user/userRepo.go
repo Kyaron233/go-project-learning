@@ -8,19 +8,25 @@ import (
 	"gorm.io/gorm"
 )
 
-type UserRepo struct {
+type userRepo struct {
 	gormdb *gorm.DB
 }
 
-func (ur *UserRepo) Save(ctx context.Context, u *userDM.User) error {
-	return nil // 占个位置先
+func (ur *userRepo) Save(ctx context.Context, u *userDM.User) error {
+	r := toPO(u)
+	err := gorm.G[userPO](ur.gormdb).Create(ctx, &r)
+	if err != nil {
+		return err
+	}
+	u.ID = r.ID
+	return nil
 }
 
 func NewUserRepo(db *gorm.DB) userDM.Repo {
 	if db == nil {
-		panic("NewUserRepo:repo为空")
+		panic("NewUserRepo: db is nil")
 	}
-	return &UserRepo{
+	return &userRepo{
 		gormdb: db,
 	}
 }

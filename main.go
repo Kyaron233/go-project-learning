@@ -7,6 +7,7 @@ import (
 
 	"tiktuk/internal/api"
 	"tiktuk/internal/config"
+	"tiktuk/internal/infra"
 	"tiktuk/internal/infra/db"
 	userDB "tiktuk/internal/infra/user"
 	userUC "tiktuk/internal/usecase/user"
@@ -31,6 +32,10 @@ func main() {
 			log.Printf("close db error: %v", err)
 		}
 	}()
+
+	if err := infra.Migrate(gormDB); err != nil {
+		log.Fatalf("数据库迁移失败!%v", err)
+	}
 
 	userRepo := userDB.NewUserRepo(gormDB)
 	userUC := userUC.NewUserUsecase(userRepo)
