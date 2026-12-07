@@ -118,3 +118,22 @@ func NewPhone(number string) (Phone, error) {
 	}
 	return p, nil
 }
+
+// Masked 校验手机号归属与格式合法性，并按地区规则返回脱敏后的号码。
+// 若库中读出的手机号为脏数据，返回 ErrCorruptedPhone。
+func (p Phone) Masked() (string, error) {
+	switch p.Region {
+	case Mainland:
+		if len(p.Number) != 11 || !isAllDigits(p.Number) || p.Number[0] != '1' || p.Number[1] < '3' || p.Number[1] > '9' {
+			return "", ErrCorruptedPhone
+		}
+		return p.Number[:3] + "****" + p.Number[7:], nil
+	case HongKong:
+		if !isHongKongMobile(p.Number) {
+			return "", ErrCorruptedPhone
+		}
+		return p.Number[:2] + "****" + p.Number[6:], nil
+	default:
+		return "", ErrCorruptedPhone
+	}
+}

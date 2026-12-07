@@ -11,4 +11,8 @@ var (
 	ErrInvalidVerifyCode = errors.New("验证码错误或已过期")
 	// ErrPhoneAlreadyRegistered 该手机号已注册（查重或唯一索引冲突）。
 	ErrPhoneAlreadyRegistered = errors.New("该手机号已注册")
+	// ErrUserNotFound 指定用户不存在。
+	ErrUserNotFound = errors.New("用户不存在")
+	// ErrCorruptedPhone 持久化存储中的手机号数据异常（归属地或号码格式不合法）。
+	ErrCorruptedPhone = errors.New("手机号数据异常")
 )
