@@ -9,7 +9,7 @@ import (
 )
 
 type UserRepo struct {
-	Gormdb *gorm.DB
+	gormdb *gorm.DB
 }
 
 func (ur *UserRepo) Save(ctx context.Context, u *userDM.User) error {
@@ -21,6 +21,6 @@ func NewUserRepo(db *gorm.DB) userDM.Repo {
 		panic("NewUserRepo:repo为空")
 	}
 	return &UserRepo{
-		Gormdb: db,
+		gormdb: db,
 	}
 }

@@ -3,6 +3,7 @@ package user
 import "fmt"
 
 type User struct {
+	ID       uint64
 	Phone    Phone
 	Username string
 	Status   Status
@@ -10,6 +11,16 @@ type User struct {
 
 func newUser(p Phone, name string, s Status) *User {
 	return &User{
+		Phone:    p,
+		Username: name,
+		Status:   s,
+	}
+}
+
+// ReconstructUser 供持久化层从存储介质还原用户实体，不触发注册业务规则。
+func ReconstructUser(id uint64, p Phone, name string, s Status) *User {
+	return &User{
+		ID:       id,
 		Phone:    p,
 		Username: name,
 		Status:   s,
@@ -36,6 +47,7 @@ func (p *Phone) riskCheck() Status {
 	return newStatusWithOptions()
 }
 
+// 在DDD中,工厂函数应该按业务逻辑命名.. 这个函数是注册并构建新用户用的
 func Register(p Phone, name string) (*User, error) {
 	// 假设联通不准用也是我们当前的逻辑之一....
 	if p.Carrier == Unicom {
@@ -45,5 +57,6 @@ func Register(p Phone, name string) (*User, error) {
 	status := newStatusWithOptions()
 	u := newUser(p, name, status)
 
+	// 未来涉及登录之类的业务再直接返回一个user,然后在uc层包装再返回给api层
 	return u, nil
 }

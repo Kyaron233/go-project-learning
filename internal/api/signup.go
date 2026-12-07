@@ -34,7 +34,17 @@ func (h *UserHandler) register(c *gin.Context) {
 		// 这里需要手动返回对吧
 		return
 	}
-
+	in := user.RegisterInput{
+		PhoneNumber:form.PhoneNumber,
+		Username: form.Username,
+	} 
+	err := h.userUC.ValidateAndRegister(c.Request.Context(), in)
+	if err!=nil{
+		// TODO: 这里理应对错误类型进行判断!
+		c.JSON(http.StatusInternalServerError,Response{
+			Code:
+		})
+	}
 	c.JSON(http.StatusAccepted, Response{
 		Code: 0,
 		Msg:  "测试阶段,跑通了!",
