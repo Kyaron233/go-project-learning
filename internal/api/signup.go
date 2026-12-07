@@ -31,6 +31,8 @@ func (h *UserHandler) register(c *gin.Context) {
 			Code: 40000,
 			Msg:  "请求时发生未知错误",
 		})
+		// 这里需要手动返回对吧
+		return
 	}
 
 	c.JSON(http.StatusAccepted, Response{
