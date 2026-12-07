@@ -27,3 +27,8 @@
 使用 Conventional Commits：`<type>(<scope>): <描述>`。
 - `type`：`feat` / `fix` / `docs` / `refactor` / `test` / `chore` / `build` / `ci` / `perf`
 - 描述用中文，例如 `feat(order): 实现支付回调幂等校验`
+
+## 5. 接口约定
+
+- **HTTP 方法**：除非我明确说明，否则所有 HTTP 接口默认使用 `POST` 方法（表单 / JSON 传参）。
+- **ID 类型边界**：API 层对外接受和返回 `string` 类型 ID，在 API 层入口转换为 `uint64`；`usecase` / `domain` / `infra` 内部统一使用 `uint64`。
